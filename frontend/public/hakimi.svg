@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="white" stroke="#0b0b0c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+  <title>Hakimi</title>
+  <path d="M12 20Q11.7 13 13.9 5.8Q14.5 3.7 16.6 4.8Q22 7.7 25.2 11.3Q32 9.6 38.8 11.3Q42 7.7 47.4 4.8Q49.5 3.7 50.1 5.8Q52.3 13 52 20C55.2 23.8 57 28 57 32.7C57 41 50 46.5 42.2 48V45C42.2 31.2 21.8 31.2 21.8 45V48C14 46.5 7 41 7 32.7Q7 26 12 20Z" />
+  <path d="M20.5 25.3a3.2 3.2 0 0 1 6.4 0m10.2 0a3.2 3.2 0 0 1 6.4 0M13.8 29.7l3 1m-3 4.2 3-1m30.4-3.2 3-1m-3 4.2 3 1" stroke-width="2.8" fill="none" />
+  <path d="M29.7 27.6Q32 27 34.3 27.6L32 30Z" stroke-width="1.8" fill="#0b0b0c" />
+  <path d="M28.4 31.2Q30.5 33 32 30Q33.5 33 35.6 31.2" stroke-width="2" fill="none" />
+  <path d="M7 50H12L17 55H27V45a5 5 0 0 1 10 0V55H47L52 50H57" stroke="white" stroke-width="6.4" fill="none" />
+  <path d="M7 50H12L17 55H27V45a5 5 0 0 1 10 0V55H47L52 50H57" fill="none" />
+  <circle cx="6.5" cy="50" r="4" />
+  <circle cx="57.5" cy="50" r="4" />
+</svg>

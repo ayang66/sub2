@@ -196,6 +196,17 @@ export default {
     myAccount: 'My Account',
     lightMode: 'Light Mode',
     darkMode: 'Dark Mode',
+    skin: 'Skin',
+    skins: {
+      default: 'Original',
+      deepseek: 'DeepSeek · Ocean Dive',
+      gpt: 'GPT · Jade Dragon',
+      claude: 'Claude · Citrus Tea',
+      grok: 'Grok · Midnight Crown',
+      gemini: 'Gemini · Starry Galaxy'
+    },
+    showMascot: 'Animated mascot',
+    playMascot: 'Play with the {model} mascot',
     collapse: 'Collapse',
     expand: 'Expand',
     logout: 'Logout',

@@ -111,6 +111,8 @@ export default {
     copyToClipboard: '复制到剪贴板',
     copied: '已复制！',
     importToCcSwitch: '导入到 CCS',
+    importToMagpie: '导入到 Magpie',
+    recommended: '推荐',
     enable: '启用',
     disable: '禁用',
     nameLabel: '名称',
@@ -283,6 +285,13 @@ export default {
       geminiCli: 'Gemini CLI',
       geminiCliDesc: '导入为 Gemini CLI 配置'
     },
+    magpieImport: {
+      settingsUnavailable: '站点设置尚未加载，请稍后重试。',
+      invalidBase: '站点 API 地址无效，请检查后台的 API 地址配置。',
+      unsupportedGroup: '当前分组不支持导入到 Magpie。',
+      invalidKey: '当前 API 密钥格式无效，无法导入到 Magpie。',
+      openHelp: '如果 Magpie 没有打开，请确认桌面端已安装，并允许浏览器打开它。'
+    },
     // 配额和有效期
     quotaLimit: '额度限制',
     quotaAmount: '额度金额 (USD)',
@@ -440,6 +449,7 @@ export default {
     cacheWrite: '写入',
     serviceTier: '服务档位',
     serviceTierPriority: 'Fast',
+    serviceTierUltrafast: 'Ultrafast',
     serviceTierFlex: 'Flex',
     serviceTierStandard: 'Standard',
     rate: '倍率',

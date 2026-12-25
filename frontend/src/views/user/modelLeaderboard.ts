@@ -67,39 +67,28 @@ const TIER_RANK: Record<AbilityTier, number> = {
   media: 4,
 }
 
-// Artificial Analysis Intelligence Index, highest published reasoning setting.
-// Captured 2026-10-20 from https://artificialanalysis.ai/leaderboards/models.
-// Only scores present on that leaderboard are listed. Unlisted models keep a tier baseline,
-// which stays below every scored flagship so context length cannot put Gemini first.
-const TIER_ABILITY_BASELINE: Record<AbilityTier, number> = {
-  flagship: 21,
-  strong: 14,
-  balanced: 8,
-  light: 3,
-  media: 0,
-}
-
+// Artificial Analysis Intelligence Index, highest published score per release.
+// Captured 2026-11-25 from https://artificialanalysis.ai/leaderboards/models.
 const INTELLIGENCE_RULES: Array<{ pattern: RegExp; score: number }> = [
-  { pattern: /^claude-opus-5-5(?:-|$)/, score: 57.62 },
-  { pattern: /^claude-sonnet-5-5(?:-|$)/, score: 56 },
-  { pattern: /^claude-fable-5-1(?:-|$)/, score: 53.35 },
-  { pattern: /^gpt-6-astra(?:-|$)/, score: 52.67 },
-  { pattern: /^gemini-4(?:-0)?-argon(?:-|$)/, score: 52.56 },
-  { pattern: /^gpt-6-1-sol(?:-|$)/, score: 51.83 },
-  { pattern: /^grok-4-7(?:-|$)/, score: 46.45 },
-  { pattern: /^qwen3-8-max(?:-|$)/, score: 45.42 },
-  { pattern: /^deepseek-v4-1-flash(?:-|$)/, score: 45.1 },
-  { pattern: /^glm-5-3-flash(?:-|$)/, score: 41.81 },
-  { pattern: /^glm-5-3$/, score: 44.78 },
-  { pattern: /^kimi-k3(?:-|$)/, score: 43.59 },
-  { pattern: /^claude-haiku-5-5(?:-|$)/, score: 43.4 },
-  { pattern: /^gpt-5-6-terra(?:-|$)/, score: 42.08 },
-  { pattern: /^gemini-3-8-flash(?:-|$)/, score: 40.93 },
-  { pattern: /^gpt-6-luna(?:-|$)/, score: 38.12 },
-  { pattern: /^deepseek-v4-pro(?:-0813)?$/, score: 36 },
-  { pattern: /^deepseek-v4-flash-vision(?:-|$)/, score: 34.84 },
-  { pattern: /^gemini-3-1-pro(?:-|$)/, score: 29.72 },
-  { pattern: /^minimax-m3(?:-|$)/, score: 29.22 },
+  { pattern: /^claude-fable-5-2$/, score: 64.77 },
+  { pattern: /^gpt-6-2-astra$/, score: 62.19 },
+  { pattern: /^gemini-4-neon$/, score: 61.55 },
+  { pattern: /^gemini-4-carbon$/, score: 60.13 },
+  { pattern: /^claude-opus-5-5$/, score: 59.12 },
+  { pattern: /^gpt-6-2-sol$/, score: 57.26 },
+  { pattern: /^claude-sonnet-5-5$/, score: 54.73 },
+  { pattern: /^gemini-4-hydrogen$/, score: 54.07 },
+  { pattern: /^gpt-6-1-terra$/, score: 51.39 },
+  { pattern: /^gemini-4-argon$/, score: 50.51 },
+  { pattern: /^kimi-k3-1-pro$/, score: 46.55 },
+  { pattern: /^claude-haiku-5-5$/, score: 36.54 },
+  { pattern: /^grok-4-7$/, score: 35.37 },
+  { pattern: /^deepseek-v4-1-flash-1017$/, score: 32.40 },
+  { pattern: /^glm-5-3$/, score: 31.55 },
+  { pattern: /^gpt-6-luna$/, score: 27.86 },
+  { pattern: /^glm-5-3-flash$/, score: 27.74 },
+  { pattern: /^deepseek-v4-pro-0813$/, score: 23.06 },
+  { pattern: /^minimax-m3$/, score: 19.05 },
 ]
 
 function canonicalModelName(modelName: string): string {
@@ -125,7 +114,8 @@ function intelligenceScore(modelName: string): number | null {
 }
 
 function abilityRank(row: LeaderboardRow): number {
-  return intelligenceScore(row.name) ?? TIER_ABILITY_BASELINE[row.ability.tier]
+  // A heuristic tier is not a benchmark score.
+  return intelligenceScore(row.name) ?? -TIER_RANK[row.ability.tier]
 }
 
 export function collectLeaderboardModels(

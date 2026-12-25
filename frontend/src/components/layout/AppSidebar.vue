@@ -11,10 +11,10 @@
       <!-- Custom Logo or Default Logo -->
       <router-link
         :to="homePath"
-        class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl shadow-glow transition-opacity hover:opacity-80"
+        class="sidebar-logo flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl transition-opacity hover:opacity-80"
         @click="handleMenuItemClick(homePath)"
       >
-        <img v-if="settingsLoaded" :src="siteLogo || '/logo.png'" alt="Logo" class="h-full w-full object-contain" />
+        <SiteLogo v-if="settingsLoaded" :logo="siteLogo" class="h-full w-full" />
       </router-link>
       <div class="sidebar-brand" :class="{ 'sidebar-brand-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">
         <router-link
@@ -30,7 +30,7 @@
     </div>
 
     <!-- Navigation -->
-    <nav ref="sidebarNavRef" class="sidebar-nav scrollbar-hide">
+    <nav ref="sidebarNavRef" class="sidebar-nav scrollbar-hide" :class="{ 'with-mascot': showMascot }">
       <!-- Admin View: Admin menu first, then personal menu -->
       <template v-if="isAdmin">
         <!-- Admin Section -->
@@ -145,10 +145,11 @@
           </router-link>
         </div>
       </template>
+      <SidebarMascot v-if="showMascot && skin !== 'default'" :key="skin" :model="skin" />
     </nav>
 
     <!-- Bottom Section -->
-    <div class="mt-auto border-t border-gray-100 p-3 dark:border-dark-800">
+    <div class="sidebar-bottom mt-auto border-t border-gray-100 p-3 dark:border-dark-800" :class="{ compact: showMascot }">
       <!-- Theme Toggle -->
       <button
         @click="toggleTheme"
@@ -188,10 +189,14 @@
 </template>
 
 <script setup lang="ts">
+import SiteLogo from '@/components/common/SiteLogo.vue'
 import { computed, h, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAdminSettingsStore, useAppStore, useAuthStore, useOnboardingStore } from '@/stores'
+import SidebarMascot from './SidebarMascot.vue'
+import { useMediaQuery } from '@vueuse/core'
+import { useAppearance, useMascotPreference } from '@/composables/useAppearance'
 import VersionBadge from '@/components/common/VersionBadge.vue'
 import { sanitizeSvg } from '@/utils/sanitize'
 import { sanitizeUrl } from '@/utils/url'
@@ -248,7 +253,11 @@ const sidebarCollapsed = computed(() => appStore.sidebarCollapsed)
 const mobileOpen = computed(() => appStore.mobileOpen)
 const isAdmin = computed(() => authStore.isAdmin)
 const sidebarNavRef = ref<HTMLElement | null>(null)
-const isDark = ref(document.documentElement.classList.contains('dark'))
+const { skin, isDark, toggleTheme } = useAppearance()
+const mascotEnabled = useMascotPreference()
+const desktop = useMediaQuery('(min-width: 1024px)')
+const showMascot = computed(() => mascotEnabled.value && skin.value !== 'default' &&
+  !sidebarCollapsed.value && (desktop.value || mobileOpen.value))
 
 const homePath = computed(() => (isAdmin.value ? '/admin/dashboard' : '/dashboard'))
 
@@ -293,13 +302,6 @@ const KeyIcon = {
         })
       ]
     )
-}
-
-const ToolIcon = {
-  render: () =>
-    h('svg', { fill: 'none', viewBox: '0 0 24 24', stroke: 'currentColor', 'stroke-width': '1.5' }, [
-      h('path', { 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: 'M11.42 15.17l-5.66 5.66a2.25 2.25 0 01-3.18-3.18l5.66-5.66m3.18 3.18 2.12-2.12m-2.12 2.12-3.18-3.18m5.3 1.06 6.89-6.89a2.25 2.25 0 013.18 3.18l-6.89 6.89m-3.18-3.18 3.18 3.18M15 5.25l3.75 3.75M3.75 3.75l6 6' })
-    ])
 }
 
 const DocumentIcon = {
@@ -736,15 +738,11 @@ function buildSelfNavItems(withDashboard: boolean): NavItem[] {
   }
   items.push(
     { path: '/keys', label: t('nav.apiKeys'), icon: KeyIcon },
-    { path: '/codex-setup', label: t('nav.codexSetup'), icon: ToolIcon },
-    { path: '/ai-tools', label: t('nav.aiTools'), icon: ToolIcon },
     { path: '/guide', label: t('nav.guide'), icon: DocumentIcon },
     { path: '/batch-image', label: t('nav.batchImage'), icon: BatchImageIcon, hideInSimpleMode: true, featureFlag: flagBatchImageAccess },
     { path: '/image-workbench', label: t('nav.imageWorkbench'), icon: BatchImageIcon, hideInSimpleMode: true, featureFlag: flagBatchImageAccess },
     { path: '/usage', label: t('nav.usage'), icon: ChartIcon, hideInSimpleMode: true },
-    { path: '/model-marketplace', label: t('nav.modelMarketplace'), icon: ChannelIcon },
     { path: '/monitor', label: t('nav.channelStatus'), icon: SignalIcon, featureFlag: flagChannelMonitor },
-    { path: '/subscriptions', label: t('nav.mySubscriptions'), icon: CreditCardIcon, hideInSimpleMode: true, featureFlag: flagSubscription },
     { path: '/purchase', label: t('nav.buyRedeemCode'), icon: RechargeSubscriptionIcon, hideInSimpleMode: true },
     { path: '/orders', label: t('nav.myOrders'), icon: OrderListIcon, hideInSimpleMode: true, featureFlag: flagPayment },
     { path: '/redeem', label: t('nav.redeem'), icon: GiftIcon, hideInSimpleMode: true },
@@ -888,12 +886,6 @@ function toggleSidebar() {
   appStore.toggleSidebar()
 }
 
-function toggleTheme() {
-  isDark.value = !isDark.value
-  document.documentElement.classList.toggle('dark', isDark.value)
-  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
-}
-
 function closeMobile() {
   appStore.setMobileOpen(false)
 }
@@ -962,16 +954,6 @@ function handleGroupClick(item: NavItem) {
   groupExpandOverrides.value.set(item.path, true)
 }
 
-// Initialize theme
-const savedTheme = localStorage.getItem('theme')
-if (
-  savedTheme === 'dark' ||
-  (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)
-) {
-  isDark.value = true
-  document.documentElement.classList.add('dark')
-}
-
 // Fetch admin settings (for feature-gated nav items like Ops).
 watch(
   isAdmin,
@@ -1006,6 +988,29 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.sidebar-nav.with-mascot {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+.with-mascot .sidebar-section {
+  flex: none;
+  margin-bottom: 0.5rem;
+}
+.sidebar-bottom.compact {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 8px 10px;
+  border-color: var(--skin-border);
+}
+.compact .sidebar-link {
+  margin: 0;
+  padding-inline: 6px;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+}
 .sidebar-logo {
   flex: 0 0 2.25rem;
   min-width: 2.25rem;

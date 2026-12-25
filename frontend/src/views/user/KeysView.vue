@@ -409,6 +409,20 @@
                 <Icon name="upload" size="sm" />
                 <span class="text-xs">{{ t('keys.importToCcSwitch') }}</span>
               </button>
+              <button
+                type="button"
+                data-testid="magpie-import-button"
+                :disabled="!publicSettings"
+                :title="t('keys.magpieImport.openHelp')"
+                @click="importToMagpie(row)"
+                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50 dark:hover:bg-blue-900/20 dark:hover:text-blue-400"
+              >
+                <Icon name="externalLink" size="sm" />
+                <span class="whitespace-nowrap text-xs">{{ t('keys.importToMagpie') }}</span>
+                <span class="rounded-full bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary-700 dark:bg-primary-900/40 dark:text-primary-300">
+                  {{ t('keys.recommended') }}
+                </span>
+              </button>
               <!-- Toggle Status Button -->
               <button
                 @click="toggleKeyStatus(row)"
@@ -1236,6 +1250,7 @@ import {
   buildCcSwitchImportDeeplink,
   type CcSwitchClientType
 } from '@/utils/ccswitchImport'
+import { buildMagpieImportDeeplink } from '@/utils/magpieImport'
 
 // Helper to format date for datetime-local input
 const formatDateTimeLocal = (isoDate: string): string => {
@@ -2021,6 +2036,31 @@ const importToCcswitch = (row: ApiKey) => {
 
   // For other platforms, execute directly
   executeCcsImport(row, platform === 'gemini' ? 'gemini' : 'claude')
+}
+
+const importToMagpie = (row: ApiKey) => {
+  if (!publicSettings.value) {
+    appStore.showError(t('keys.magpieImport.settingsUnavailable'))
+    return
+  }
+
+  const result = buildMagpieImportDeeplink({
+    dashboardOrigin: window.location.origin,
+    baseUrl: publicSettings.value.api_base_url,
+    siteName: publicSettings.value.site_name,
+    row
+  })
+  if ('error' in result) {
+    appStore.showError(t(`keys.magpieImport.${result.error}`))
+    return
+  }
+
+  try {
+    window.open(result.url, '_self')
+    appStore.showInfo(t('keys.magpieImport.openHelp'), 6500)
+  } catch {
+    appStore.showError(t('keys.magpieImport.openHelp'))
+  }
 }
 
 const executeCcsImport = (row: ApiKey, clientType: CcSwitchClientType) => {

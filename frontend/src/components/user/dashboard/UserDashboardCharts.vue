@@ -22,12 +22,12 @@
     <!-- Charts Grid -->
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <!-- Model Distribution Chart -->
-      <div class="card relative overflow-hidden p-4">
+      <div class="model-distribution card relative overflow-hidden p-4">
         <div v-if="loading" class="absolute inset-0 z-10 flex items-center justify-center bg-white/50 backdrop-blur-sm dark:bg-dark-800/50">
           <LoadingSpinner size="md" />
         </div>
         <h3 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">{{ t('dashboard.modelDistribution') }}</h3>
-        <div class="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+        <div class="distribution flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
           <div class="h-48 w-48 shrink-0">
             <Doughnut v-if="modelData" :data="modelData" :options="doughnutOptions" />
             <div v-else class="flex h-full items-center justify-center text-sm text-gray-500 dark:text-gray-400">{{ t('dashboard.noDataAvailable') }}</div>
@@ -101,3 +101,21 @@ const doughnutOptions = {
   }
 }
 </script>
+
+<style scoped>
+html[data-skin] .model-distribution {
+  container-type: inline-size;
+}
+html[data-skin] .distribution :is(th, td) {
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+@container (max-width: 530px) {
+  html[data-skin] .distribution {
+    flex-direction: column;
+  }
+  html[data-skin] .distribution > .overflow-auto {
+    flex: auto;
+  }
+}
+</style>

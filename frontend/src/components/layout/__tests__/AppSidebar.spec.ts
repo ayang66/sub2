@@ -63,13 +63,17 @@ describe('AppSidebar header styles', () => {
   })
 })
 
-describe('AppSidebar subscription feature flag', () => {
-  it('gates the My Subscriptions entry behind the subscription public-settings flag', () => {
-    expect(componentSource).toContain('const flagSubscription = makeSidebarFlag(FeatureFlags.subscription)')
-    expect(componentSource).toMatch(/path: '\/subscriptions'[^\n]*featureFlag: flagSubscription/)
+describe('Account navigation', () => {
+  it('keeps the model marketplace in the header only', () => {
+    const header = readFileSync(resolve(dirname(componentPath), 'AppHeader.vue'), 'utf8')
+    expect(header).toContain('to="/model-marketplace"')
+    expect(header).not.toContain('/model-plaza')
+    expect(componentSource).not.toContain("path: '/model-marketplace'")
   })
 
-  it('also hides the admin Subscription Management entry on recharge-only sites', () => {
+  it('hides My Subscriptions but keeps the admin entry behind the subscription flag', () => {
+    expect(componentSource).not.toContain("path: '/subscriptions'")
+    expect(componentSource).toContain('const flagSubscription = makeSidebarFlag(FeatureFlags.subscription)')
     expect(componentSource).toMatch(/path: '\/admin\/subscriptions'[^\n]*featureFlag: flagSubscription/)
   })
 
@@ -78,5 +82,12 @@ describe('AppSidebar subscription feature flag', () => {
     expect(componentSource).not.toContain('purchaseNavLabel')
     expect(componentSource).toMatch(/path: '\/purchase'[^\n]*label: t\('nav\.buyRedeemCode'\)/)
     expect(componentSource).toMatch(/path: '\/orders'[^\n]*featureFlag: flagPayment/)
+  })
+})
+
+describe('AppSidebar hidden setup entries', () => {
+  it('does not add Codex setup or AI tools to the user navigation', () => {
+    expect(componentSource).not.toContain("path: '/codex-setup', label: t('nav.codexSetup')")
+    expect(componentSource).not.toContain("path: '/ai-tools', label: t('nav.aiTools')")
   })
 })

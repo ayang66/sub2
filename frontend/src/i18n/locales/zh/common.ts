@@ -196,6 +196,17 @@ export default {
     myAccount: '我的账户',
     lightMode: '浅色模式',
     darkMode: '深色模式',
+    skin: '皮肤',
+    skins: {
+      default: '原生皮肤',
+      deepseek: 'DeepSeek · 深海漫游',
+      gpt: 'GPT · 翡翠白龙',
+      claude: 'Claude · 暖橙茶室',
+      grok: 'Grok · 暗夜星冠',
+      gemini: 'Gemini · 星河幻境'
+    },
+    showMascot: '动态玩偶',
+    playMascot: '与{model}玩偶互动',
     collapse: '收起',
     expand: '展开',
     logout: '退出登录',

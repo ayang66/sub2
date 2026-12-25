@@ -1,0 +1,4 @@
+Ely Tea Party, assets/agents
+https://github.com/ELY-Open-Source/ely-tea-party/tree/0ce6c9ef4b90b912fc96203c808d7c0915a0901e/assets/agents
+Unmodified idle and working-special WebP animations for deepseek, gpt, claude, grok and gemini.
+See LICENSE.txt for the upstream MIT notice. Model names belong to their respective owners.

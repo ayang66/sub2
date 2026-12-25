@@ -64,44 +64,57 @@ describe('model leaderboard', () => {
     expect(rows[1].ability.tier).toBe('light')
   })
 
-
-  it('ranks flagships by the Artificial Analysis intelligence index', () => {
+  it('ranks models by the current Artificial Analysis intelligence index', () => {
     const offer = (rate: number) => [{ group: group(1, 'Default', rate), rate, pricing: tokenPricing }]
     const rows = buildLeaderboard([
       { name: 'claude-haiku-4-5', platform: 'anthropic', offers: offer(0.02) },
       { name: 'gemini-3.1-pro-high', platform: 'gemini', offers: offer(0.1) },
       { name: 'glm-5.3-flash', platform: 'zhipu', offers: offer(0.1) },
-      { name: 'kimi-k3', platform: 'moonshot', offers: offer(0.1) },
+      { name: 'kimi-k3.1-pro', platform: 'moonshot', offers: offer(0.1) },
       { name: 'glm-5.3', platform: 'zhipu', offers: offer(0.1) },
       { name: 'grok-4.7', platform: 'grok', offers: offer(0.1) },
-      { name: 'gpt-6.1-sol', platform: 'openai', offers: offer(0.1) },
+      { name: 'gpt-6.2-sol', platform: 'openai', offers: offer(0.1) },
       { name: 'gemini-4-argon', platform: 'gemini', offers: offer(0.1) },
-      { name: 'claude-fable-5.1', platform: 'anthropic', offers: offer(0.2) },
-      { name: 'gpt-6-astra', platform: 'openai', offers: offer(0.1) },
+      { name: 'gemini-4-carbon', platform: 'gemini', offers: offer(0.1) },
+      { name: 'gemini-4-neon', platform: 'gemini', offers: offer(0.1) },
+      { name: 'claude-fable-5-2', platform: 'anthropic', offers: offer(0.2) },
+      { name: 'gpt-6.2-astra', platform: 'openai', offers: offer(0.1) },
       { name: 'claude-sonnet-5.5', platform: 'anthropic', offers: offer(0.1) },
       { name: 'claude-opus-5.5', platform: 'anthropic', offers: offer(0.1) },
     ], 'ability')
 
     expect(rows.map((row) => row.name)).toEqual([
+      'claude-fable-5-2',
+      'gpt-6.2-astra',
+      'gemini-4-neon',
+      'gemini-4-carbon',
       'claude-opus-5.5',
+      'gpt-6.2-sol',
       'claude-sonnet-5.5',
-      'claude-fable-5.1',
-      'gpt-6-astra',
       'gemini-4-argon',
-      'gpt-6.1-sol',
+      'kimi-k3.1-pro',
       'grok-4.7',
       'glm-5.3',
-      'kimi-k3',
       'glm-5.3-flash',
       'gemini-3.1-pro-high',
       'claude-haiku-4-5',
     ])
-    expect(rows[0].name).not.toMatch(/gemini/)
     expect(describeModelAbility('claude-opus-5.5').tier).toBe('flagship')
-    expect(describeModelAbility('glm-5.3').tier).toBe('flagship')
-    expect(describeModelAbility('glm-5.3-flash').tier).not.toBe('flagship')
-    expect(describeModelAbility('claude-haiku-4-5').tier).toBe('light')
   })
+
+  it('does not borrow scores for older releases or unverified variants', () => {
+    const scored = ['kimi-k3.1-pro', 'deepseek-v4.1-flash-1017', 'deepseek-v4-pro-0813', 'MiniMax-M3']
+    const unscored = [
+      'claude-fable-5-1', 'gpt-6-astra', 'gpt-6.2-astra-fast', 'grok-4.7-build',
+      'kimi-k3', 'deepseek-v4.1-flash', 'deepseek-v4-pro', 'minimax-m3-1',
+    ]
+    const rows = buildLeaderboard([...unscored, ...scored].map((name) => ({
+      name, platform: 'mixed', offers: [],
+    })), 'ability')
+
+    expect(rows.slice(0, scored.length).map((row) => row.name)).toEqual(scored)
+  })
+
   it('sorts by the lowest effective price when price ranking is selected', () => {
     const rows = buildLeaderboard([
       {
@@ -175,35 +188,35 @@ describe('model leaderboard', () => {
   it('keeps the ability list to ten models while reserving one model per brand', () => {
     const offer = (rate: number) => [{ group: group(1, 'Default', rate), rate, pricing: tokenPricing }]
     const models = [
+      'claude-fable-5-2',
       'claude-opus-5.5',
       'claude-sonnet-5.5',
-      'claude-fable-5.1',
-      'gpt-6-astra',
-      'gpt-6.1-sol',
+      'gpt-6.2-astra',
+      'gpt-6.2-sol',
       'grok-4.7',
       'glm-5.3',
       'qwen3.8-max',
-      'kimi-k3',
+      'kimi-k3.1-pro',
       'claude-haiku-5.5',
-      'gemini-3.8-flash',
-      'deepseek-v4.1-flash',
+      'gemini-4-neon',
+      'deepseek-v4.1-flash-1017',
       'minimax-m3',
     ].map((name) => ({ name, platform: 'mixed', offers: offer(0.1) }))
     const ranked = buildLeaderboard(models, 'ability')
     const featured = selectFeaturedLeaderboard(ranked)
 
-    expect(ranked.map((row) => row.name).slice(0, 10)).not.toContain('gemini-3.8-flash')
+    expect(ranked.map((row) => row.name).slice(0, 10)).not.toContain('minimax-m3')
     expect(featured.map((row) => row.name)).toEqual([
+      'claude-fable-5-2',
+      'gpt-6.2-astra',
+      'gemini-4-neon',
       'claude-opus-5.5',
-      'claude-sonnet-5.5',
-      'gpt-6-astra',
+      'kimi-k3.1-pro',
       'grok-4.7',
-      'qwen3.8-max',
-      'deepseek-v4.1-flash',
+      'deepseek-v4.1-flash-1017',
       'glm-5.3',
-      'kimi-k3',
-      'gemini-3.8-flash',
       'minimax-m3',
+      'qwen3.8-max',
     ])
   })
 
@@ -212,23 +225,23 @@ describe('model leaderboard', () => {
     const rows = buildLeaderboard([
       { name: 'claude-opus-5.5', platform: 'anthropic', offers: offer(0.1) },
       { name: 'claude-sonnet-5.5', platform: 'anthropic', offers: offer(0.1) },
-      { name: 'claude-fable-5.1', platform: 'anthropic', offers: offer(0.1) },
-      { name: 'gpt-6-astra', platform: 'openai', offers: offer(0.1) },
+      { name: 'claude-fable-5-2', platform: 'anthropic', offers: offer(0.1) },
+      { name: 'gpt-6.2-astra', platform: 'openai', offers: offer(0.1) },
       { name: 'grok-4.7', platform: 'grok', offers: offer(0.1) },
-      { name: 'gemini-3.8-flash', platform: 'gemini', offers: offer(0.1) },
+      { name: 'gemini-4-neon', platform: 'gemini', offers: offer(0.1) },
     ], 'ability')
 
     expect(selectFeaturedLeaderboard(rows, 3).map((row) => row.name)).toEqual([
-      'claude-opus-5.5',
-      'gpt-6-astra',
-      'grok-4.7',
+      'claude-fable-5-2',
+      'gpt-6.2-astra',
+      'gemini-4-neon',
     ])
   })
 
   it('does not hide matches when the user searches or changes the ranking', () => {
     const offer = (rate: number) => [{ group: group(1, 'Default', rate), rate, pricing: tokenPricing }]
     const rows = buildLeaderboard(
-      ['claude-opus-5.5', 'claude-sonnet-5.5', 'gpt-6-astra', 'grok-4.7', 'gemini-3.8-flash'].map((name) => ({
+      ['claude-opus-5.5', 'claude-sonnet-5.5', 'gpt-6.2-astra', 'grok-4.7', 'gemini-4-neon'].map((name) => ({
         name,
         platform: 'mixed',
         offers: offer(0.1),
@@ -239,9 +252,9 @@ describe('model leaderboard', () => {
     expect(presentLeaderboard(rows, { sort: 'ability', filtered: true, limit: 3 })).toHaveLength(rows.length)
     expect(presentLeaderboard(rows, { sort: 'price', filtered: false, limit: 3 })).toHaveLength(rows.length)
     expect(presentLeaderboard(rows, { sort: 'ability', filtered: false, limit: 3 }).map((row) => row.name)).toEqual([
+      'gpt-6.2-astra',
+      'gemini-4-neon',
       'claude-opus-5.5',
-      'gpt-6-astra',
-      'grok-4.7',
     ])
   })
 })
